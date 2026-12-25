@@ -81,6 +81,14 @@ The built static files are in `frontend/dist/`.
 ```
 This starts the backend (if needed) and exposes it through localtunnel at a random `https://<name>.loca.lt` URL. The URL is temporary and ends when the script/tunnel stops.
 
+### Automatic deploy from GitHub (already enabled)
+Every push to `main` runs `.github/workflows/ci.yml` and `.github/workflows/deploy.yml`:
+- **Frontend**: built and auto-published to GitHub Pages at
+  `https://saran20061020-debug.github.io/AI-Study-Assistant/`
+  (uses repository Actions variable `VITE_API_URL` — update it when your backend URL changes).
+- **Backend**: Docker image auto-published to `ghcr.io/saran20061020-debug/AI-Study-Assistant-backend:latest`.
+- **Full-stack one-click host**: `render.yaml` Blueprint provisions backend + MySQL + frontend on Render with auto-deploy on push.
+
 ### Backend (Render/Railway/Fly/any VPS)
 - Set environment variables from `backend/.env.example` (especially `DATABASE_URL`, `SECRET_KEY`, `CORS_ORIGINS`).
 - Start command:
