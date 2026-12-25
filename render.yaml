@@ -1,0 +1,39 @@
+# Render Blueprint: one-click full-stack auto-deploy from GitHub
+# https://dashboard.render.com/blueprints
+services:
+  - type: web
+    name: studyai-backend
+    runtime: python
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: studyai-db
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ALGORITHM
+        value: HS256
+      - key: ACCESS_TOKEN_EXPIRE_MINUTES
+        value: 60
+      - key: CORS_ORIGINS
+        value: https://studyai-frontend.onrender.com
+      - key: UPLOAD_DIR
+        value: /app/uploads
+
+  - type: static
+    name: studyai-frontend
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: VITE_API_URL
+        value: https://studyai-backend.onrender.com
+
+databases:
+  - name: studyai-db
+    databaseName: studyai_db
+    user: studyai
